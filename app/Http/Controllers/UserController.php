@@ -33,7 +33,6 @@ class UserController extends Controller
             ->setStatusCode(201);
     }
 
-    // Menampilkan detail pengguna
     public function show(User $user)
     {
         $user->load('mediaCollection');

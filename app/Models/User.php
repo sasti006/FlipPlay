@@ -6,8 +6,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 
-class User extends Authenticatable
+class User extends Authenticatable implements JWTSubject
 {
     use HasFactory, Notifiable;
 
@@ -28,6 +29,18 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    // JWT: Mengambil ID pengguna
+    public function getJWTIdentifier()
+    {
+        return $this->getKey();
+    }
+
+    // JWT: Informasi tambahan dalam token
+    public function getJWTCustomClaims(): array
+    {
+        return [];
     }
 
     // Relasi many-to-many dengan Media

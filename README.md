@@ -1,57 +1,80 @@
-# FlipPlay API
+# FlipPlay — Demo Modul 6
 
-REST API untuk aplikasi **FlipPlay**, dikembangkan menggunakan Laravel sebagai bagian dari Praktikum Web Modul 4.
+FlipPlay merupakan aplikasi platform streaming sederhana yang dikembangkan menggunakan Laravel 12 sebagai backend REST API dan JavaScript sebagai frontend. Aplikasi ini merupakan pengembangan dari proyek FlipPlay Modul 4 dan Modul 5.
 
-Proyek ini merupakan pengembangan dari simulasi FlipPlay berbasis terminal menjadi aplikasi berbasis REST API yang dapat mengelola data media dan koleksi media pengguna.
+Proyek ini dibuat untuk memenuhi tugas Demo Praktikum Web Modul 6.
 
 ## Teknologi yang Digunakan
 
-- PHP 8.2
+- PHP 8.3
 - Laravel 12
 - MySQL
-- Composer
-- Postman untuk pengujian API
+- JWT Authentication
+- JavaScript (ES Modules)
+- Axios
+- Vite
+- HTML dan CSS
+- Postman
 
 ## Fitur Utama
 
-1. CRUD data media (Create, Read, Update, Delete).
-2. Pencarian media berdasarkan judul.
-3. Pengelolaan data pengguna.
-4. Relasi many-to-many antara pengguna dan media.
-5. Menambahkan media ke koleksi pengguna.
-6. Melihat koleksi media pengguna.
-7. Menghapus media dari koleksi pengguna.
-8. Validasi input menggunakan Form Request.
-9. Format respons API menggunakan API Resources.
+### 1. Authentication
+- Registrasi akun pengguna.
+- Login menggunakan email dan password.
+- Penyimpanan JWT token pada localStorage.
+- Logout melalui API.
+- Validasi autentikasi menggunakan token.
 
-## Struktur Relasi Database
+### 2. Role-Based Access Control (RBAC)
+- Role `user` untuk pengguna biasa.
+- Role `creator` untuk pengelola konten.
+- Creator dapat mengakses Creator Studio.
+- User tidak dapat mengakses fitur khusus Creator.
+- Middleware melindungi endpoint berdasarkan role pengguna.
 
-Proyek ini menggunakan relasi **many-to-many** antara tabel `users` dan `media`, dengan tabel pivot `media_user`.
+### 3. Media Management
+- Menampilkan daftar media pada halaman Home.
+- Menambahkan media melalui Creator Studio.
+- Menghapus media oleh Creator.
+- Menampilkan informasi judul, jenis, genre, dan tahun rilis.
 
-- Satu pengguna dapat memiliki banyak media dalam koleksinya.
-- Satu media dapat dimiliki oleh banyak pengguna.
-- Penghapusan data pengguna atau media akan menghapus relasi terkait pada tabel pivot.
+### 4. File Upload
+- Upload gambar cover media.
+- Menggunakan FormData untuk mengirim file.
+- Penyimpanan file pada `storage/app/public/media`.
+- Menampilkan gambar menggunakan URL yang diberikan API.
+
+### 5. Frontend
+- Halaman Home.
+- Halaman Login.
+- Halaman Register.
+- Halaman Creator Studio.
+- Loading state.
+- Penanganan error dan validasi.
+- Tampilan responsif.
+
+## Struktur Autentikasi dan Hak Akses
+
+| Fitur | Guest | User | Creator |
+|---|---|---|---|
+| Melihat Home | Ya | Ya | Ya |
+| Register | Ya | Tidak perlu | Tidak perlu |
+| Login | Ya | Tidak perlu | Tidak perlu |
+| Creator Studio | Tidak | Tidak | Ya |
+| Menambahkan media | Tidak | Tidak | Ya |
+| Menghapus media | Tidak | Tidak | Ya |
 
 ## Persiapan dan Instalasi
 
-### 1. Clone Repository
-
-```bash
-git clone https://github.com/sasti006/flipplay-api.git
-cd flipplay-api
-```
-
-### 2. Install Dependency
+### 1. Install Dependency Backend
 
 ```bash
 composer install
 ```
 
-### 3. Konfigurasi Environment
+### 2. Konfigurasi Environment
 
-Salin file `.env.example` menjadi `.env`.
-
-Pada Windows PowerShell:
+Salin `.env.example` menjadi `.env`.
 
 ```powershell
 Copy-Item .env.example .env
@@ -63,11 +86,11 @@ Kemudian buat application key:
 php artisan key:generate
 ```
 
-### 4. Konfigurasi Database MySQL
+### 3. Konfigurasi Database
 
-Buat database dengan nama `flipplay` melalui phpMyAdmin.
+Buat database MySQL bernama `flipplay`.
 
-Sesuaikan konfigurasi berikut pada file `.env`:
+Sesuaikan konfigurasi `.env`:
 
 ```env
 DB_CONNECTION=mysql
@@ -78,21 +101,45 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Sesuaikan username dan password jika konfigurasi MySQL berbeda.
-
-### 5. Jalankan Migration
+### 4. Jalankan Migration
 
 ```bash
 php artisan migrate
 ```
 
-### 6. Jalankan Server Laravel
+### 5. Generate JWT Secret
+
+```bash
+php artisan jwt:secret
+```
+
+### 6. Buat Storage Link
+
+```bash
+php artisan storage:link
+```
+
+### 7. Install Dependency Frontend
+
+```bash
+npm install
+```
+
+### 8. Jalankan Laravel
 
 ```bash
 php artisan serve
 ```
 
-API dapat diakses melalui:
+### 9. Jalankan Vite
+
+Buka terminal baru:
+
+```bash
+npm run dev
+```
+
+Aplikasi dapat diakses melalui:
 
 ```text
 http://127.0.0.1:8000
@@ -102,110 +149,96 @@ http://127.0.0.1:8000
 
 Semua endpoint menggunakan prefix `/api`.
 
-### A. Media
+Keterangan:
+- Guest: Tidak memerlukan autentikasi.
+- JWT: Memerlukan Bearer Token.
+- Creator: Hanya pengguna dengan role `creator`.
 
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| GET | `/api/media` | Menampilkan semua media |
-| GET | `/api/media/{medium}` | Menampilkan detail media |
-| POST | `/api/media` | Menambahkan media baru |
-| PUT/PATCH | `/api/media/{medium}` | Mengubah data media |
-| DELETE | `/api/media/{medium}` | Menghapus media |
-| GET | `/api/media-search?search=judul` | Mencari media berdasarkan judul |
+### A. Authentication
 
-Pencarian juga dapat dilakukan melalui `/api/media?search=judul`.
+| Method | Endpoint | Auth | Role | Deskripsi |
+|---|---|---|---|---|
+| POST | `/api/auth/register` | Tidak | Guest | Registrasi akun baru |
+| POST | `/api/auth/login` | Tidak | Guest | Login dan mendapatkan JWT |
+| POST | `/api/auth/logout` | JWT | User/Creator | Logout |
+| GET | `/api/auth/me` | JWT | User/Creator | Mendapatkan informasi pengguna aktif |
 
-Contoh JSON untuk menambahkan media:
+### B. Media
 
-```json
-{
-    "title": "Avengers Endgame",
-    "type": "Movie",
-    "genre": "Action",
-    "release_year": 2019,
-    "description": "Film superhero Marvel."
-}
-```
-
-### B. User
-
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| GET | `/api/users` | Menampilkan semua pengguna |
-| GET | `/api/users/{user}` | Menampilkan detail pengguna |
-| POST | `/api/users` | Menambahkan pengguna baru |
-
-Contoh JSON untuk menambahkan pengguna:
-
-```json
-{
-    "name": "Sasti",
-    "email": "sasti@example.com",
-    "password": "password123"
-}
-```
+| Method | Endpoint | Auth | Role | Deskripsi |
+|---|---|---|---|---|
+| GET | `/api/media` | Tidak | Semua | Menampilkan daftar media |
+| POST | `/api/media` | JWT | Creator | Menambahkan media |
+| GET | `/api/media-search` | Tidak | Semua | Pencarian media |
+| GET | `/api/media/{medium}` | Tidak | Semua | Menampilkan detail media |
+| PUT/PATCH | `/api/media/{medium}` | JWT | Creator | Memperbarui media |
+| DELETE | `/api/media/{medium}` | JWT | Creator | Menghapus media |
 
 ### C. Koleksi Media Pengguna
 
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| POST | `/api/users/{user}/collection/{media}` | Menambahkan media ke koleksi |
-| GET | `/api/users/{user}/collection` | Melihat koleksi media pengguna |
-| DELETE | `/api/users/{user}/collection/{media}` | Menghapus media dari koleksi |
+| Method | Endpoint | Auth | Role | Deskripsi |
+|---|---|---|---|---|
+| GET | `/api/users/{user}/collection` | JWT | User/Creator | Melihat koleksi pengguna |
+| POST | `/api/users/{user}/collection/{media}` | JWT | User/Creator | Menambahkan media ke koleksi |
+| DELETE | `/api/users/{user}/collection/{media}` | JWT | User/Creator | Menghapus media dari koleksi |
 
-Contoh:
+### D. Format Autentikasi
+
+Endpoint yang memerlukan JWT menggunakan header:
 
 ```text
-POST /api/users/1/collection/1
+Authorization: Bearer {access_token}
+Accept: application/json
 ```
 
-Endpoint tersebut menambahkan media dengan ID 1 ke koleksi pengguna dengan ID 1.
+Endpoint publik tidak memerlukan token.
 
-## Validasi dan Penanganan Error
+## Upload Gambar
 
-API menerapkan validasi untuk memastikan data yang dikirim sesuai ketentuan.
+Penambahan media menggunakan `multipart/form-data`.
 
-Beberapa contoh penanganan error:
+Field yang dikirim:
+
+- `title`
+- `type`
+- `genre`
+- `release_year`
+- `description`
+- `file_path` (gambar)
+
+Format gambar yang didukung: JPG, JPEG, PNG, dan WEBP dengan ukuran maksimal 10 MB.
+
+API mengembalikan `file_url` yang digunakan frontend untuk menampilkan gambar cover.
+
+## Penanganan Error
 
 | Status Code | Keterangan |
 |---|---|
+| 200 | Request berhasil |
 | 201 | Data berhasil dibuat |
+| 401 | Belum terautentikasi |
+| 403 | Tidak memiliki izin |
 | 404 | Data tidak ditemukan |
-| 409 | Media sudah ada di koleksi pengguna |
-| 422 | Data tidak memenuhi validasi |
-
-Validasi media mencakup:
-- Judul wajib diisi.
-- Judul media harus unik.
-- Jenis media wajib diisi.
-- Genre wajib diisi.
-- Tahun rilis harus berupa angka dan berada dalam rentang yang ditentukan.
+| 422 | Validasi gagal |
 
 ## Pengujian API
 
-Pengujian endpoint dilakukan menggunakan Postman dengan header:
+Pengujian dilakukan menggunakan Postman.
 
-```text
-Accept: application/json
-Content-Type: application/json
-```
+Pengujian meliputi:
 
-Pengujian mencakup:
-
-1. Menambahkan pengguna baru.
-2. Menambahkan media baru.
-3. Menampilkan seluruh media.
-4. Menampilkan detail media.
-5. Mencari media berdasarkan judul.
-6. Mengubah data media.
-7. Menghapus media.
-8. Menambahkan media ke koleksi pengguna.
-9. Menampilkan koleksi pengguna.
-10. Menghapus media dari koleksi.
-11. Menguji validasi judul kosong dan judul duplikat.
-12. Menguji penambahan media yang sudah ada di koleksi.
-13. Menguji penghapusan media yang tidak ada di koleksi.
-14. Menguji akses ke data yang tidak ditemukan.
+1. Registrasi User.
+2. Login User.
+3. Login Creator.
+4. Mendapatkan informasi akun melalui endpoint `/api/auth/me`.
+5. Logout.
+6. Menampilkan media.
+7. Menambahkan media sebagai Creator.
+8. Mengupload gambar cover.
+9. Menghapus media sebagai Creator.
+10. Menguji akses User terhadap endpoint Creator.
+11. Menguji akses Guest terhadap endpoint terlindungi.
+12. Menguji akses setelah logout.
 
 ## Repository
 
@@ -213,4 +246,4 @@ GitHub: https://github.com/sasti006/flipplay-api
 
 ---
 
-**FlipPlay API — Praktikum Web Modul 4**
+**FlipPlay — Demo Praktikum Web Modul 6**

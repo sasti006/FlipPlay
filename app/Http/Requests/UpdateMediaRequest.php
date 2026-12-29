@@ -27,6 +27,7 @@ class UpdateMediaRequest extends FormRequest
             'genre' => 'required|string|max:100',
             'release_year' => 'required|integer|min:1900|max:' . (date('Y') + 5),
             'description' => 'nullable|string',
+            'file_path' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:10240',
         ];
     }
 }
