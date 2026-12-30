@@ -53,6 +53,42 @@ Proyek ini dibuat untuk memenuhi tugas Demo Praktikum Web Modul 6.
 - Penanganan error dan validasi.
 - Tampilan responsif.
 
+## Arsitektur Backend dan Frontend
+
+Aplikasi FlipPlay terdiri dari dua bagian utama, yaitu Backend dan Frontend. Kedua bagian tersebut saling terintegrasi melalui REST API.
+
+### 1. Backend
+
+Backend dikembangkan menggunakan Laravel 12 dan berfungsi untuk mengelola proses aplikasi di sisi server.
+
+Backend bertanggung jawab untuk:
+- Mengelola autentikasi pengguna menggunakan JWT Authentication.
+- Mengatur hak akses pengguna berdasarkan role menggunakan Middleware.
+- Mengelola data media melalui Controller dan Model.
+- Melakukan validasi data menggunakan Form Request.
+- Mengelola upload dan penyimpanan gambar menggunakan Laravel Storage.
+- Menghubungkan aplikasi dengan database MySQL menggunakan Eloquent ORM.
+- Mengirimkan respons API dalam format JSON menggunakan API Resource.
+
+### 2. Frontend
+
+Frontend dikembangkan menggunakan JavaScript (ES Modules), Axios, Vite, HTML, dan CSS.
+
+Frontend bertanggung jawab untuk:
+- Menampilkan halaman Home, Login, Register, dan Creator Studio.
+- Mengirim request ke backend melalui Axios.
+- Mengelola JWT token untuk autentikasi pengguna.
+- Mengambil dan menampilkan data media dari REST API.
+- Menangani proses penambahan dan penghapusan media.
+- Menampilkan loading state dan pesan error.
+- Menangani validasi input dari respons backend.
+
+### 3. Integrasi Backend dan Frontend
+
+Frontend berkomunikasi dengan backend menggunakan REST API. Request dikirim melalui Axios, kemudian backend memproses request, melakukan validasi, dan mengakses database apabila diperlukan.
+
+Setelah proses selesai, backend mengembalikan respons dalam format JSON. Frontend menerima respons tersebut dan menampilkan hasilnya kepada pengguna.
+
 ## Struktur Autentikasi dan Hak Akses
 
 | Fitur | Guest | User | Creator |
@@ -220,30 +256,3 @@ API mengembalikan `file_url` yang digunakan frontend untuk menampilkan gambar co
 | 403 | Tidak memiliki izin |
 | 404 | Data tidak ditemukan |
 | 422 | Validasi gagal |
-
-## Pengujian API
-
-Pengujian dilakukan menggunakan Postman.
-
-Pengujian meliputi:
-
-1. Registrasi User.
-2. Login User.
-3. Login Creator.
-4. Mendapatkan informasi akun melalui endpoint `/api/auth/me`.
-5. Logout.
-6. Menampilkan media.
-7. Menambahkan media sebagai Creator.
-8. Mengupload gambar cover.
-9. Menghapus media sebagai Creator.
-10. Menguji akses User terhadap endpoint Creator.
-11. Menguji akses Guest terhadap endpoint terlindungi.
-12. Menguji akses setelah logout.
-
-## Repository
-
-GitHub: https://github.com/sasti006/flipplay-api
-
----
-
-**FlipPlay — Demo Praktikum Web Modul 6**
